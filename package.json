@@ -1,0 +1,14 @@
+{
+  "name": "ngrok",
+  "version": "1.0.0",
+  "description": "raj",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "raj",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
