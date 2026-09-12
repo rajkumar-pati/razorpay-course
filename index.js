@@ -26,7 +26,7 @@ const express = require("express");
 
 const app = express();
 const PORT = 3000;
-
+const event ;
 // Read JSON webhook data
 app.use(express.json());
 
@@ -40,6 +40,7 @@ app.get("/", (req, res) => {
       </head>
       <body>
         <h1>Hello World!</h1>
+        <h1>`event`</h1?
         <p>Node.js Express server is running.</p>
       </body>
     </html>
@@ -51,7 +52,7 @@ app.post("/razorpay-webhook", (req, res) => {
   console.log(JSON.stringify(req.body, null, 2));
 
   // Example: get the event name
-  const event = req.body.event;
+   event = req.body.event;
 
   console.log("Event:", event);
 
