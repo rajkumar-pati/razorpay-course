@@ -1,6 +1,7 @@
 {
   "name": "ngrok",
   "version": "1.0.0",
+  "type": "module",
   "description": "raj",
   "main": "index.js",
   "scripts": {
