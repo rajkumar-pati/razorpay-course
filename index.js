@@ -1,3 +1,6 @@
+
+
+/*
 // const http = require("http");
 
 // const PORT = 3000;
@@ -133,4 +136,70 @@ app.get("/", (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
+});
+
+*/
+
+
+
+import express from "express";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const PORT = process.env.PORT || 3000; // Render sets PORT for you
+
+app.use(express.json());
+
+const LOG_FILE = path.join(__dirname, "razorpay_events.json");
+
+// Helper: read events, return [] if file is missing or invalid
+function readEvents() {
+  try {
+    return JSON.parse(fs.readFileSync(LOG_FILE, "utf8"));
+  } catch {
+    return [];
+  }
+}
+
+app.get("/", (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html>
+      <head><title>Hello World</title></head>
+      <body>
+        <h1>Hello World!</h1>
+        <form>
+          <script src="https://checkout.razorpay.com/v1/payment-button.js"
+                  data-payment_button_id="pl_U3JHBvTZ7CVcRb" async></script>
+        </form>
+        <p>Node.js Express server is running.</p>
+        <a href="/json">json view</a>
+      </body>
+    </html>
+  `);
+});
+
+// Live JSON view: read fresh on every request
+app.get("/json", (req, res) => {
+  res.json(readEvents());
+});
+
+app.post("/razorpay-webhook", (req, res) => {
+  const eventData = req.body;
+  console.log("Razorpay event:", eventData.event);
+
+  const events = readEvents();
+  events.push({ timestamp: new Date().toISOString(), ...eventData });
+  fs.writeFileSync(LOG_FILE, JSON.stringify(events, null, 2));
+
+  res.status(200).json({ success: true, message: "Webhook received" });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
