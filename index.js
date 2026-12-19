@@ -22,6 +22,12 @@
 // git branch -M main
 // git remote add origin https://github.com/rajkumar-pati/razorpay-course.git
 // git push -u origin main
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const express = require("express");
 
 const app = express();
