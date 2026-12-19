@@ -29,7 +29,7 @@ const PORT = 3000;
 
 // Read JSON webhook data
 app.use(express.json());
-
+const LOG_FILE = path.join(__dirname, "razorpay_events.json");
 
 app.get("/", (req, res) => {
   res.send(`
@@ -46,7 +46,7 @@ app.get("/", (req, res) => {
     </html>
   `);
 });
-
+/*
 app.post("/razorpay-webhook", (req, res) => {
   console.log("Razorpay webhook received:");
   console.log(JSON.stringify(req.body, null, 2));
@@ -61,7 +61,51 @@ app.post("/razorpay-webhook", (req, res) => {
     success: true,
     message: "Webhook received"
   });
+});*/
+
+
+app.post("/razorpay-webhook", (req, res) => {
+  console.log("Razorpay webhook received:");
+  
+  const eventData = req.body;
+  const eventName = eventData.event;
+
+  console.log("Event:", eventName);
+
+  // Read existing events, append new one, and save
+  fs.readFile(LOG_FILE, "utf8", (err, data) => {
+    let events = [];
+    
+    if (!err && data) {
+      try {
+        events = JSON.parse(data);
+      } catch (parseErr) {
+        console.error("Error parsing JSON file, resetting to empty array.");
+      }
+    }
+
+    // Add the new event object to the array
+    events.push({
+      timestamp: new Date().toISOString(),
+      ...eventData
+    });
+
+    fs.writeFile(LOG_FILE, JSON.stringify(events, null, 2), (writeErr) => {
+      if (writeErr) {
+        console.error("Failed to save event to JSON file:", writeErr);
+      } else {
+        console.log("Event saved to JSON file.");
+      }
+    });
+  });
+
+  // Tell Razorpay we received it
+  res.status(200).json({
+    success: true,
+    message: "Webhook received"
+  });
 });
+
 
 app.get("/", (req, res) => {
   res.send("Webhook server is running");
