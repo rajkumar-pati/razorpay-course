@@ -40,11 +40,25 @@ app.get("/", (req, res) => {
       </head>
       <body>
         <h1>Hello World!</h1>
-        <h1></h1?
+        <h1><form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U3JHBvTZ7CVcRb" async> </script> </form></h1>
         <p>Node.js Express server is running.</p>
+        <a href="/json">json view</a>
       </body>
     </html>
   `);
+});
+
+
+
+app.get('/json', (req, res) => {
+  fs.readFile(path.join(__dirname, 'razorpay_events.json'), 'utf8', (err, raw) => {
+    if (err) return res.status(500).json({ error: 'Could not read data.json' });
+    try {
+      res.json(JSON.parse(raw));
+    } catch (e) {
+      res.status(500).json({ error: 'data.json is not valid JSON' });
+    }
+  });
 });
 /*
 app.post("/razorpay-webhook", (req, res) => {
